@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Family Feud</title>
+		<script src="../jquery-4.0.0.min.js"></script>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+
+	<body>
+		<div id="question">
+			<img
+				src="https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/6vWwkhvNWuuPJMLbsBgybz/152f80beb6fc67e8d5119b0d6d834f75/famfeud-logo-hero.png"
+				alt="Logo" />
+		</div>
+		<div id="answersWrapper"></div>
+
+		<div id="fastMoneyWrapper" class="hidden">
+			<div id="fmHeader">
+				<div id="fmTimer">25</div>
+			</div>
+
+			<div id="fmBoard">
+				<!-- Player 1 Column -->
+				<div id="fmPlayer1" class="fm-column">
+					<div class="fm-row" data-slot="0"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="1"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="2"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="3"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="4"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+				</div>
+
+				<!-- Player 2 Column -->
+				<div id="fmPlayer2" class="fm-column">
+					<div class="fm-row" data-slot="0"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="1"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="2"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="3"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+					<div class="fm-row" data-slot="4"><span class="fm-ans"></span><span class="fm-pts"></span></div>
+				</div>
+			</div>
+		</div>
+
+		<div id="scoresWrapper" class="hideScore"></div>
+
+		<div id="strikeOverlay" class="hidden">
+			<div id="strikeText">X</div>
+		</div>
+
+		<script src="JSs/script.js" type="module"></script>
+	</body>
+</html>

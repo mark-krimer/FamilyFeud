@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>HOSTVIEW - Family Feud</title>
+		<script src="../jquery-4.0.0.min.js"></script>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			:root {
+				--gold-bright: #ffe066;
+				--gold-main: #f5b82e;
+				--gold-dark: #9e6805;
+				--blue-panel: #152f6e;
+				--blue-panel-dark: #0c1d47;
+				--text-main: #ffffff;
+				--text-muted: #b8ccf5;
+			}
+
+			body {
+				margin: 0;
+				padding: 16px;
+				min-height: 100vh;
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: radial-gradient(circle at top, #1d387a 0%, #0d193b 55%, #060b1c 100%);
+				color: var(--text-main);
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				max-width: 1100px;
+				margin-inline: auto;
+			}
+
+			/* =========================
+			   CURRENT QUESTION BANNER
+			   ========================= */
+			#hostQuestion {
+				margin: 0;
+				padding: 16px 20px;
+				background: linear-gradient(180deg, #1f469c 0%, #112861 100%);
+				border: 3px solid var(--gold-main);
+				border-radius: 14px;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.25),
+					0 6px 16px rgba(0, 0, 0, 0.45);
+				font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+				font-weight: 800;
+				line-height: 1.35;
+				min-height: 62px;
+				display: flex;
+				align-items: center;
+				text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+			}
+
+			#hostQuestion:empty::before {
+				content: "Add at least 2 teams, then press Next Question to begin.";
+				color: var(--text-muted);
+				font-weight: 600;
+				font-size: 1rem;
+				text-shadow: none;
+			}
+
+			/* =========================
+			   SECRET ANSWER BUTTONS
+			   ========================= */
+			#hostAnswers {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 12px;
+				padding: 14px;
+				background: rgba(5, 11, 28, 0.65);
+				border: 2px solid rgba(245, 184, 46, 0.4);
+				border-radius: 16px;
+			}
+
+			#hostAnswers:empty {
+				display: none;
+			}
+
+			#hostAnswers br {
+				display: none;
+			}
+
+			.answer {
+				width: 100%;
+				min-height: 64px;
+				padding: 12px 18px;
+				font-size: clamp(1rem, 2vw, 1.18rem);
+				font-weight: 800;
+				text-align: left;
+				color: #ffffff;
+				text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+				background: linear-gradient(180deg, #2758bd 0%, #15357d 100%);
+				border: 2px solid var(--gold-bright);
+				border-radius: 12px;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.3),
+					0 4px 0 var(--gold-dark),
+					0 6px 12px rgba(0, 0, 0, 0.4);
+				cursor: pointer;
+				transition:
+					transform 0.08s ease,
+					filter 0.12s ease,
+					box-shadow 0.08s ease;
+			}
+
+			.answer:hover:not(:disabled) {
+				filter: brightness(1.12);
+			}
+
+			.answer:active:not(:disabled) {
+				transform: translateY(3px);
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.2),
+					0 1px 0 var(--gold-dark);
+			}
+
+			.answer:disabled {
+				opacity: 0.35;
+				text-decoration: line-through;
+				cursor: not-allowed;
+				background: #0b1533;
+				border-color: #334a80;
+				box-shadow: none;
+				transform: translateY(2px);
+			}
+
+			/* =========================
+			   TEAM SETUP BAR
+			   ========================= */
+			#setupContainer {
+				display: flex;
+				gap: 10px;
+				flex-wrap: wrap;
+			}
+
+			#teamName {
+				flex: 1 1 220px;
+				min-height: 54px;
+				padding: 10px 16px;
+				font-size: 1.15rem;
+				font-weight: 700;
+				color: #ffffff;
+				background-color: #0b1738;
+				border: 2px solid var(--gold-main);
+				border-radius: 10px;
+				box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5);
+				outline: none;
+			}
+
+			#teamName:focus {
+				border-color: var(--gold-bright);
+			}
+
+			#addTeamBtn {
+				flex: 0 1 160px;
+				min-height: 54px;
+				background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+				border: 2px solid #93c5fd;
+				box-shadow:
+					0 4px 0 #1e3a8a,
+					0 6px 12px rgba(0, 0, 0, 0.4);
+			}
+
+			/* =========================
+			   PRIMARY GAME CONTROLS
+			   ========================= */
+			.controls-grid {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 12px;
+			}
+
+			button {
+				min-height: 62px;
+				padding: 12px 16px;
+				font-size: 1.05rem;
+				font-weight: 800;
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+				border-radius: 12px;
+				cursor: pointer;
+				color: white;
+				text-shadow: 0 2px 2px rgba(0, 0, 0, 0.55);
+				transition:
+					transform 0.08s ease,
+					filter 0.12s ease,
+					box-shadow 0.08s ease;
+				touch-action: manipulation;
+			}
+
+			button:hover:not(:disabled) {
+				filter: brightness(1.1);
+			}
+
+			button:active:not(:disabled) {
+				transform: translateY(3px);
+			}
+
+			#nextQuestionBtn {
+				background: linear-gradient(180deg, #2b65d9 0%, #163b8c 100%);
+				border: 2px solid var(--gold-main);
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.25),
+					0 4px 0 #0c2152;
+			}
+
+			#showScore {
+				background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+				border: 2px solid #94a3b8;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.2),
+					0 4px 0 #0f172a;
+			}
+
+			#awardToActive {
+				background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+				border: 2px solid #86efac;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.3),
+					0 4px 0 #052e16;
+			}
+
+			#strikeBtn {
+				background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+				border: 2px solid #fca5a5;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.3),
+					0 4px 0 #450a0a,
+					0 6px 16px rgba(220, 38, 38, 0.45);
+				font-size: 1.8rem;
+				letter-spacing: 2px;
+			}
+
+			#startFastMoneyBtn {
+				background: linear-gradient(180deg, #eab308 0%, #a16207 100%);
+				border: 2px solid #fef08a;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.35),
+					0 4px 0 #713f12,
+					0 6px 12px rgba(0, 0, 0, 0.4);
+			}
+
+			/* =========================
+   FAST MONEY HOST DECK
+   ========================= */
+			#fmHostPanel {
+				display: none;
+				padding: 16px;
+				background: rgba(5, 11, 28, 0.85);
+				border: 3px solid var(--fm-team-color, var(--gold-main));
+				border-radius: 16px;
+				box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
+				transition: border-color 0.2s ease;
+			}
+
+			.fm-toolbar {
+				display: flex;
+				gap: 10px;
+				flex-wrap: wrap;
+				margin-bottom: 14px;
+			}
+
+			/* Timer row */
+			.fm-toolbar button {
+				flex: 1 1 120px;
+				min-height: 46px;
+				font-size: 0.9rem;
+				background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+				border: 2px solid #94a3b8;
+				box-shadow: 0 3px 0 #0f172a;
+			}
+
+			#fmPauseBtn {
+				background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+				border-color: #fcd34d;
+				box-shadow: 0 3px 0 #451a03;
+			}
+
+			/* Color-coded team selector grid */
+			#fmTeamSelector {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+				gap: 10px;
+				margin-bottom: 16px;
+			}
+
+			.fm-team-group {
+				display: flex;
+				gap: 6px;
+				padding: 6px;
+				background: rgba(12, 29, 71, 0.7);
+				border: 2px solid var(--team-color, var(--gold-main));
+				border-radius: 12px;
+				transition:
+					box-shadow 0.15s ease,
+					background 0.15s ease;
+			}
+
+			.fm-team-group.is-active {
+				background: color-mix(in srgb, var(--team-color) 28%, #0b1636);
+				box-shadow:
+					0 0 0 2px var(--team-color),
+					0 6px 14px rgba(0, 0, 0, 0.45);
+			}
+
+			/* Truncates long team names cleanly so they never break the box */
+			.fm-select-team-btn {
+				flex: 1 1 auto;
+				min-width: 0;
+				min-height: 46px;
+				padding: 8px 12px;
+				font-size: 0.92rem;
+				background: var(--team-color-dark, #15357d);
+				border: 2px solid var(--team-color, var(--gold-main));
+				box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.fm-team-group.is-active .fm-select-team-btn {
+				background: var(--team-color, #2563eb);
+				color: #061024;
+				text-shadow: none;
+			}
+
+			.fm-hide-team-btn {
+				flex: 0 0 auto;
+				min-height: 46px;
+				padding: 8px 12px;
+				font-size: 0.82rem;
+				background: #0f172a;
+				border: 2px solid var(--team-color, #64748b);
+				color: #e2e8f0;
+				box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+			}
+
+			.fm-hide-team-btn.is-hidden {
+				background: #7f1d1d;
+				border-color: #f87171;
+				color: #fee2e2;
+			}
+
+			/* Question rows tinted with active team's color */
+			.fm-host-row {
+				margin-bottom: 12px;
+				padding: 12px 14px;
+				background: #0d1d47;
+				border-left: 5px solid var(--fm-team-color, var(--gold-main));
+				border-radius: 10px;
+			}
+
+			.fm-host-question {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin: 0 0 10px;
+				font-weight: 800;
+				font-size: 0.98rem;
+			}
+
+			.fm-team-badge {
+				display: inline-block;
+				max-width: 140px;
+				padding: 2px 8px;
+				border-radius: 6px;
+				background: var(--fm-team-color, var(--gold-main));
+				color: #061024;
+				font-size: 0.78rem;
+				font-weight: 900;
+				text-transform: uppercase;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				flex-shrink: 0;
+			}
+
+			.fm-host-controls {
+				display: flex;
+				gap: 8px;
+				flex-wrap: wrap;
+				align-items: center;
+				margin-bottom: 8px;
+			}
+
+			.fm-host-input {
+				flex: 1 1 180px;
+				min-height: 44px;
+				padding: 8px 12px;
+				border-radius: 8px;
+				border: 2px solid var(--fm-team-color, var(--gold-main));
+				background: #070f26;
+				color: #ffffff;
+				font-size: 1rem;
+			}
+
+			.fm-pts-container {
+				display: flex;
+				gap: 6px;
+				flex-wrap: wrap;
+			}
+
+			.fm-pts-btn {
+				min-height: 38px;
+				padding: 6px 12px;
+				font-size: 0.85rem;
+				background: #172554;
+				border: 1px solid #60a5fa;
+				box-shadow: 0 2px 0 #0b1533;
+			}
+
+			.fm-pts-btn.fm-pts-used,
+			.fm-pts-btn:disabled {
+				opacity: 0.3;
+				text-decoration: line-through;
+				cursor: not-allowed;
+				background: #0b1533;
+				border-color: #334a80;
+				box-shadow: none;
+			}
+
+			.fm-show-ans-btn {
+				min-height: 44px;
+				background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+				border: 2px solid #93c5fd;
+			}
+
+			.fm-reveal-pts-btn {
+				min-height: 44px;
+				background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+				border: 2px solid #86efac;
+			}
+
+			.fm-reveal-pts-btn:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+
+			/* =========================
+			   TEAMS & ACTIVE HIGHLIGHT
+			   ========================= */
+			#teamDisplayContainer {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+				gap: 12px;
+			}
+
+			.team {
+				position: relative;
+				padding: 16px;
+				background: linear-gradient(180deg, var(--blue-panel) 0%, var(--blue-panel-dark) 100%);
+				border: 3px solid rgba(245, 184, 46, 0.4);
+				border-radius: 14px;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.15),
+					0 5px 12px rgba(0, 0, 0, 0.45);
+				cursor: pointer;
+				user-select: none;
+				transition:
+					border-color 0.15s ease,
+					background 0.15s ease,
+					transform 0.1s ease;
+			}
+
+			.team:hover {
+				border-color: var(--gold-main);
+			}
+
+			.team h1 {
+				margin: 0 0 6px;
+				font-size: 1.2rem;
+				font-weight: 800;
+				text-transform: uppercase;
+			}
+
+			.team p {
+				margin: 0;
+				font-size: 1.05rem;
+				color: var(--text-muted);
+				font-weight: 700;
+			}
+
+			.team .teamScore {
+				color: var(--gold-bright);
+				font-weight: 900;
+				font-size: 1.4rem;
+				text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+			}
+
+			/* Active Playing Team State */
+			.team.active-team {
+				border-color: #4ade80;
+				background: linear-gradient(180deg, #1b4d3e 0%, #0c261f 100%);
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.25),
+					0 0 0 2px rgba(74, 222, 128, 0.35),
+					0 6px 16px rgba(0, 0, 0, 0.5);
+			}
+
+			.team.active-team::after {
+				content: "PLAYING";
+				position: absolute;
+				top: 10px;
+				right: 12px;
+				font-size: 0.7rem;
+				font-weight: 900;
+				letter-spacing: 1px;
+				padding: 3px 8px;
+				border-radius: 6px;
+				background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+				color: #052e16;
+				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+			}
+
+			/* =========================
+   SOUND EFFECTS PANEL
+   ========================= */
+			#soundEffectsPanel {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 12px;
+				padding: 12px;
+				background: rgba(5, 11, 28, 0.7);
+				border: 2px solid rgba(245, 184, 46, 0.35);
+				border-radius: 14px;
+			}
+
+			#soundEffectsPanel button {
+				min-height: 52px;
+				font-size: 0.95rem;
+			}
+
+			#clap {
+				background: linear-gradient(180deg, #06b6d4 0%, #0e7490 100%);
+				border: 2px solid #67e8f9;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.25),
+					0 4px 0 #164e63;
+			}
+
+			#theme {
+				background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+				border: 2px solid #d8b4fe;
+				box-shadow:
+					inset 0 2px 1px rgba(255, 255, 255, 0.25),
+					0 4px 0 #4c1d95;
+			}
+
+			@media (max-width: 520px) {
+				#soundEffectsPanel {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			/* =========================
+			   RESPONSIVE BREAKPOINTS
+			   ========================= */
+			@media (max-width: 768px) {
+				.controls-grid {
+					grid-template-columns: repeat(2, 1fr);
+				}
+
+				#strikeBtn {
+					grid-column: span 2;
+					min-height: 70px;
+				}
+			}
+
+			@media (max-width: 520px) {
+				body {
+					padding: 12px;
+					gap: 14px;
+				}
+
+				#hostAnswers {
+					grid-template-columns: 1fr;
+				}
+
+				#addTeamBtn {
+					flex: 1 1 100%;
+				}
+
+				.controls-grid {
+					grid-template-columns: 1fr;
+				}
+
+				#strikeBtn {
+					grid-column: span 1;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<h3 id="hostQuestion"></h3>
+		<div id="hostAnswers"></div>
+
+		<div id="setupContainer">
+			<input type="text" name="teamName" id="teamName" placeholder="Enter team name..." />
+			<button id="addTeamBtn">Add Team</button>
+		</div>
+
+		<!-- Fast Money -->
+		<div id="fmHostPanel">
+			<div class="fm-toolbar">
+				<button id="fmTimer25Btn">Start 25s</button>
+				<button id="fmTimer30Btn">Start 30s</button>
+				<button id="fmPauseBtn">Pause</button>
+			</div>
+
+			<div id="fmTeamSelector" class="fm-toolbar"></div>
+			<div id="fmHostRows"></div>
+		</div>
+
+		<div class="controls-grid">
+			<button id="nextQuestionBtn">Next Question</button>
+			<button id="showScore">Show Scores</button>
+			<button id="awardToActive">Award Bank</button>
+			<button id="strikeBtn">X</button>
+		</div>
+
+		<button id="startFastMoneyBtn">Start Fast Money</button>
+
+		<!--  -->
+
+		<div id="soundEffectsPanel">
+			<button id="clap">Play Clap SFX</button>
+			<button id="theme">Play Main Theme</button>
+		</div>
+
+		<div id="teamDisplayContainer"></div>
+
+		<script src="host.js" type="module"></script>
+	</body>
+</html>
