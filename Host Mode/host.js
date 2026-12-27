@@ -1,14 +1,12 @@
 import { Logic } from "../JSs/logic.js";
-// import { questions2026 } from "../Question Presets/questionsTest.js";
-// import { fastMoneyQuestions2026 } from "../Question Presets/questionsTest.js";
-import { sampleQuestions } from "../Question Presets/questionsTest.js";
-import { sampleFastMoneyQuestions } from "../Question Presets/questionsTest.js";
 
-// const mainGameQuestions = questions2026;
-// const fastMoneyQuestions = fastMoneyQuestions2026;
+// SAMPLE QUESTIONS
+// import { sampleQuestions as mainGameQuestions } from "../Question Presets/questionsTest.js";
+// import { sampleFastMoneyQuestions as fastMoneyQuestions } from "../Question Presets/questionsTest.js";
 
-const mainGameQuestions = sampleQuestions;
-const fastMoneyQuestions = sampleFastMoneyQuestions;
+// 2026 QUESTIONS
+import { questions2026 as mainGameQuestions } from "../Question Presets/questionsTest.js";
+import { fastMoneyQuestions2026 as fastMoneyQuestions } from "../Question Presets/questionsTest.js";
 
 const channel = new BroadcastChannel("family_feud_channel");
 const gameLogic = new Logic(mainGameQuestions);
