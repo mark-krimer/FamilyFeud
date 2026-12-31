@@ -307,7 +307,6 @@ export const questions2026 = [
 			{ answer: "Germany", points: 7 },
 			{ answer: "Mexico", points: 4 },
 			{ answer: "Canada", points: 4 },
-			{ answer: "Morocco", points: 4 },
 		],
 	},
 	{
